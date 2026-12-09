@@ -1,11 +1,16 @@
 from setuptools import setup
-import pkg_resources
 
+import re
+
+# pkg_resources was removed from setuptools>=81; parse requirements.txt directly.
+# Pins are dropped so MIMo can live in a shared environment: requirements.txt keeps
+# the exact upstream versions, and the host project pins what it needs (mujoco 4.x
+# is NOT compatible with this code; use mujoco==3.3.0).
 with open('requirements.txt') as requirements_txt:
     install_requires = [
-        str(requirement)
-        for requirement
-        in pkg_resources.parse_requirements(requirements_txt)
+        re.split(r'[=<>!~]', line.strip(), maxsplit=1)[0]
+        for line in requirements_txt
+        if line.strip() and not line.startswith('#')
     ]
 
 setup(

@@ -378,7 +378,8 @@ class MIMoEnv(MujocoEnv, utils.EzPickle):
         self._set_observation_space()
 
     def _initialize_simulation(self,):
-        super()._initialize_simulation()
+        # gymnasium>=1.0 returns (model, data) instead of setting them on self.
+        self.model, self.data = super()._initialize_simulation()
 
         fps = int(np.round(1 / self.dt))
         self.metadata = {
@@ -399,6 +400,7 @@ class MIMoEnv(MujocoEnv, utils.EzPickle):
         self._set_initial_position(self._initial_qpos)
 
         self.actuation_model = self.actuation_model(self, self.mimo_actuators)
+        return self.model, self.data
 
     @property
     def n_actuators(self):

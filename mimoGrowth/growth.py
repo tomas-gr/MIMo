@@ -107,6 +107,8 @@ def get_version(path: str) -> str:
     root_scene = ET.parse(path).getroot()
     includes = root_scene.findall(".//include")
     paths = [include.attrib["file"] for include in includes]
+    # Only the MIMo model/meta files carry the version (scenes may include custom metas).
+    paths = [p for p in paths if "MIMo_" in p.split("/")[-1]] or paths
 
     is_v2 = ["v2" in path for path in paths]
 
